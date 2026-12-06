@@ -1,0 +1,1041 @@
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Greenhouse - Anthony Tan</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f5f1;
+            color: #263b30;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* HALAMAN LOGIN */
+
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px #00000015;
+        }
+
+        .login-container h2 {
+            text-align: center;
+            color: #16834b;
+        }
+
+        .login-container p {
+            text-align: center;
+            color: #647067;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 8px 0;
+            border: 1px solid #cccccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #16834b;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+        }
+
+        .login-button {
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        #loginError {
+            color: #dc2626;
+            font-size: 14px;
+        }
+
+        /* HEADER DASHBOARD */
+
+        header {
+            background: #176b45;
+            color: white;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 27px;
+        }
+
+        header p {
+            margin-bottom: 0;
+        }
+
+        .logout {
+            background: #dc2626;
+        }
+
+        /* DASHBOARD */
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px #0000000d;
+            text-align: center;
+            border-top: 4px solid #16834b;
+        }
+
+        .card h3 {
+            font-size: 16px;
+            margin: 15px 0;
+        }
+
+        .icon {
+            font-size: 35px;
+        }
+
+        .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #16834b;
+        }
+
+        .status {
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        /* GRAFIK */
+
+        .chart-container {
+            margin-top: 25px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px #0000000d;
+        }
+
+        .chart-area {
+            position: relative;
+            height: 350px;
+        }
+
+        #connectionStatus {
+            font-weight: bold;
+            color: #16834b;
+        }
+
+        #lastUpdate {
+            font-size: 13px;
+            color: #647067;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            font-size: 13px;
+            color: #647067;
+        }
+
+        @media (max-width: 600px) {
+
+            .login-container {
+                margin: 60px 15px;
+            }
+
+            header h1 {
+                font-size: 20px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .chart-area {
+                height: 280px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- =====================================
+         HALAMAN LOGIN
+    ====================================== -->
+
+    <section id="loginPage" class="login-container">
+
+        <div style="text-align:center; font-size:50px;">
+            🌱
+        </div>
+
+        <h2>Smart Greenhouse</h2>
+
+        <p>IoT Environmental Monitoring</p>
+
+        <form id="loginForm">
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Masukkan email"
+                autocomplete="username"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Masukkan password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button
+                type="submit"
+                id="loginButton"
+                class="login-button"
+            >
+                Login
+            </button>
+
+        </form>
+
+        <p id="loginError"></p>
+
+        <p style="font-size:12px;">
+            Studi Kasus M011 - Anthony Tan
+        </p>
+
+    </section>
+
+    <!-- =====================================
+         HALAMAN DASHBOARD
+    ====================================== -->
+
+    <section id="dashboardPage" hidden>
+
+        <header>
+
+            <div>
+
+                <h1>🌱 Smart Greenhouse</h1>
+
+                <p>IoT Environmental Monitoring</p>
+
+            </div>
+
+            <button id="logoutButton" class="logout">
+                Logout
+            </button>
+
+        </header>
+
+        <div class="container">
+
+            <h2>Dashboard Monitoring</h2>
+
+            <p id="userEmail"></p>
+
+            <p id="connectionStatus">
+                Menunggu data sensor...
+            </p>
+
+            <p id="lastUpdate">
+                Update terakhir: --
+            </p>
+
+            <div class="cards">
+
+                <!-- SUHU -->
+
+                <div class="card">
+
+                    <div class="icon">🌡️</div>
+
+                    <h3>Suhu Udara</h3>
+
+                    <div id="temperature" class="value">
+                        -- °C
+                    </div>
+
+                </div>
+
+                <!-- KELEMBABAN UDARA -->
+
+                <div class="card">
+
+                    <div class="icon">💧</div>
+
+                    <h3>Kelembaban Udara</h3>
+
+                    <div id="humidity" class="value">
+                        -- %
+                    </div>
+
+                </div>
+
+                <!-- KELEMBABAN TANAH -->
+
+                <div class="card">
+
+                    <div class="icon">🌱</div>
+
+                    <h3>Kelembaban Tanah</h3>
+
+                    <div id="soilMoisture" class="value">
+                        -- %
+                    </div>
+
+                    <div id="soilStatus" class="status">
+                        --
+                    </div>
+
+                </div>
+
+                <!-- INTENSITAS CAHAYA -->
+
+                <div class="card">
+
+                    <div class="icon">☀️</div>
+
+                    <h3>Intensitas Cahaya</h3>
+
+                    <div id="lightLevel" class="value">
+                        -- %
+                    </div>
+
+                    <div id="lightStatus" class="status">
+                        --
+                    </div>
+
+                </div>
+
+                <!-- STATUS LED -->
+
+                <div class="card">
+
+                    <div id="ledIcon" class="icon">
+                        💡
+                    </div>
+
+                    <h3>Status LED</h3>
+
+                    <div id="ledStatus" class="value">
+                        --
+                    </div>
+
+                    <div class="status">
+                        Mode Otomatis
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- GRAFIK SENSOR -->
+
+            <div class="chart-container">
+
+                <h2>Grafik Monitoring Sensor</h2>
+
+                <div class="chart-area">
+
+                    <canvas id="sensorChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer>
+
+            Smart Greenhouse | ESP32 MicroPython |
+            Firebase Realtime Database
+
+            <br><br>
+
+            Created by Anthony Tan - Studi Kasus M011
+
+        </footer>
+
+    </section>
+
+    <!-- =====================================
+         JAVASCRIPT FIREBASE
+    ====================================== -->
+
+    <script type="module">
+
+        // IMPORT FIREBASE
+
+        import { initializeApp }
+        from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            onAuthStateChanged,
+            signOut
+        }
+        from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+        import {
+            getDatabase,
+            ref,
+            onValue
+        }
+        from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+        // =====================================
+        // KONFIGURASI FIREBASE - LATIHAN M011
+        // =====================================
+
+        const firebaseConfig = {
+
+            apiKey: "AIzaSyCXdSlSMW1TBgA3pQ_WbgHwE-VaZyeCoxI",
+
+            authDomain: "latihan-m011.firebaseapp.com",
+
+            databaseURL: "https://latihan-m011-default-rtdb.asia-southeast1.firebasedatabase.app",
+
+            projectId: "latihan-m011",
+
+            storageBucket: "latihan-m011.firebasestorage.app",
+
+            messagingSenderId: "627704997637",
+
+            appId: "1:627704997637:web:c88db9ea59ff08b27db96c",
+
+            measurementId: "G-W8PMQVGZDM"
+
+        };
+
+        // INISIALISASI FIREBASE
+
+        const app = initializeApp(firebaseConfig);
+
+        const auth = getAuth(app);
+
+        const database = getDatabase(app);
+
+        const loginPage =
+            document.getElementById("loginPage");
+
+        const dashboardPage =
+            document.getElementById("dashboardPage");
+
+        let chart = null;
+        let unsubscribeSensor = null;
+        let lastTimestamp = null;
+
+        // =====================================
+        // LOGIN FIREBASE
+        // =====================================
+
+        document.getElementById("loginForm")
+        .addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            const email =
+                document.getElementById("email").value.trim();
+
+            const password =
+                document.getElementById("password").value;
+
+            const loginError =
+                document.getElementById("loginError");
+
+            const loginButton =
+                document.getElementById("loginButton");
+
+            loginError.textContent = "";
+
+            loginButton.disabled = true;
+
+            loginButton.textContent = "Memproses...";
+
+            try {
+
+                await signInWithEmailAndPassword(
+                    auth,
+                    email,
+                    password
+                );
+
+                document.getElementById("password").value = "";
+
+            } catch (error) {
+
+                loginError.textContent =
+                    "Login gagal: " + error.code;
+
+                console.error(error);
+
+            } finally {
+
+                loginButton.disabled = false;
+
+                loginButton.textContent = "Login";
+
+            }
+
+        });
+
+        // =====================================
+        // LOGOUT FIREBASE
+        // =====================================
+
+        document.getElementById("logoutButton")
+        .addEventListener("click", async () => {
+
+            try {
+
+                await signOut(auth);
+
+            } catch (error) {
+
+                alert("Logout gagal!");
+
+                console.error(error);
+
+            }
+
+        });
+
+        // =====================================
+        // MEMERIKSA STATUS LOGIN
+        // =====================================
+
+        onAuthStateChanged(auth, (user) => {
+
+            if (unsubscribeSensor) {
+
+                unsubscribeSensor();
+
+                unsubscribeSensor = null;
+
+            }
+
+            if (chart) {
+
+                chart.destroy();
+
+                chart = null;
+
+            }
+
+            lastTimestamp = null;
+
+            if (user) {
+
+                loginPage.hidden = true;
+
+                dashboardPage.hidden = false;
+
+                document.getElementById("userEmail")
+                .textContent = "Login sebagai: " + user.email;
+
+                document.getElementById("connectionStatus")
+                .textContent = "Menunggu data sensor...";
+
+                document.getElementById("lastUpdate")
+                .textContent = "Update terakhir: --";
+
+                document.getElementById("temperature")
+                .textContent = "-- °C";
+
+                document.getElementById("humidity")
+                .textContent = "-- %";
+
+                document.getElementById("soilMoisture")
+                .textContent = "-- %";
+
+                document.getElementById("lightLevel")
+                .textContent = "-- %";
+
+                document.getElementById("ledStatus")
+                .textContent = "--";
+
+                document.getElementById("soilStatus")
+                .textContent = "--";
+
+                document.getElementById("lightStatus")
+                .textContent = "--";
+
+                buatGrafik();
+
+                bacaDataSensor();
+
+            } else {
+
+                loginPage.hidden = false;
+
+                dashboardPage.hidden = true;
+
+            }
+
+        });
+
+        // =====================================
+        // MEMBUAT GRAFIK CHART.JS
+        // =====================================
+
+        function buatGrafik() {
+
+            if (typeof Chart === "undefined") {
+
+                console.error("Chart.js gagal dimuat.");
+
+                return;
+
+            }
+
+            const ctx =
+                document.getElementById("sensorChart");
+
+            chart = new Chart(ctx, {
+
+                type: "line",
+
+                data: {
+
+                    labels: [],
+
+                    datasets: [
+
+                        {
+
+                            label: "Suhu (°C)",
+
+                            data: [],
+
+                            borderColor: "#ef4444",
+
+                            backgroundColor: "#ef4444",
+
+                            tension: 0.3,
+
+                            borderWidth: 2,
+
+                            yAxisID: "ySuhu"
+
+                        },
+
+                        {
+
+                            label: "Kelembaban Tanah (%)",
+
+                            data: [],
+
+                            borderColor: "#16a34a",
+
+                            backgroundColor: "#16a34a",
+
+                            tension: 0.3,
+
+                            borderWidth: 2,
+
+                            yAxisID: "yTanah"
+
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    animation: false,
+
+                    interaction: {
+
+                        mode: "index",
+
+                        intersect: false
+
+                    },
+
+                    scales: {
+
+                        ySuhu: {
+
+                            type: "linear",
+
+                            position: "left",
+
+                            suggestedMin: 0,
+
+                            suggestedMax: 50,
+
+                            title: {
+
+                                display: true,
+
+                                text: "Suhu (°C)"
+
+                            }
+
+                        },
+
+                        yTanah: {
+
+                            type: "linear",
+
+                            position: "right",
+
+                            min: 0,
+
+                            max: 100,
+
+                            title: {
+
+                                display: true,
+
+                                text: "Kelembaban Tanah (%)"
+
+                            },
+
+                            grid: {
+
+                                drawOnChartArea: false
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
+        // =====================================
+        // MEMBACA DATA ESP32 MICROPYTHON
+        // =====================================
+
+        function bacaDataSensor() {
+
+            const sensorRef = ref(
+                database,
+                "greenhouse/sensors"
+            );
+
+            unsubscribeSensor = onValue(
+
+                sensorRef,
+
+                (snapshot) => {
+
+                    const data = snapshot.val();
+
+                    if (!data) {
+
+                        document.getElementById("connectionStatus")
+                        .textContent = "Belum ada data dari ESP32.";
+
+                        return;
+
+                    }
+
+                    const temperature = Number(data.temperature);
+
+                    const humidity = Number(data.humidity);
+
+                    const soilMoisture = Number(data.soilMoisture);
+
+                    const lightLevel = Number(data.lightLevel);
+
+                    const led = data.led;
+
+                    if (
+
+                        !Number.isFinite(temperature) ||
+
+                        !Number.isFinite(humidity) ||
+
+                        !Number.isFinite(soilMoisture) ||
+
+                        !Number.isFinite(lightLevel)
+
+                    ) {
+
+                        document.getElementById("connectionStatus")
+                        .textContent = "Data sensor belum lengkap.";
+
+                        return;
+
+                    }
+
+                    // MENAMPILKAN DATA SENSOR
+
+                    document.getElementById("temperature")
+                    .textContent = temperature.toFixed(1) + " °C";
+
+                    document.getElementById("humidity")
+                    .textContent = humidity.toFixed(1) + " %";
+
+                    document.getElementById("soilMoisture")
+                    .textContent = soilMoisture + " %";
+
+                    document.getElementById("lightLevel")
+                    .textContent = lightLevel + " %";
+
+                    document.getElementById("ledStatus")
+                    .textContent = led || "--";
+
+                    // =================================
+                    // STATUS KELEMBABAN TANAH
+                    // =================================
+
+                    let soilStatus;
+
+                    let soilColor;
+
+                    if (soilMoisture < 30) {
+
+                        soilStatus = "Kering";
+
+                        soilColor = "#dc2626";
+
+                    } else if (soilMoisture <= 70) {
+
+                        soilStatus = "Cukup";
+
+                        soilColor = "#16a34a";
+
+                    } else {
+
+                        soilStatus = "Basah";
+
+                        soilColor = "#2563eb";
+
+                    }
+
+                    document.getElementById("soilStatus")
+                    .textContent = soilStatus;
+
+                    document.getElementById("soilStatus")
+                    .style.color = soilColor;
+
+                    // =================================
+                    // STATUS INTENSITAS CAHAYA
+                    // =================================
+
+                    let lightStatus;
+
+                    let lightColor;
+
+                    if (lightLevel < 30) {
+
+                        lightStatus = "Redup";
+
+                        lightColor = "#64748b";
+
+                    } else if (lightLevel <= 70) {
+
+                        lightStatus = "Cukup";
+
+                        lightColor = "#16a34a";
+
+                    } else {
+
+                        lightStatus = "Terang";
+
+                        lightColor = "#eab308";
+
+                    }
+
+                    document.getElementById("lightStatus")
+                    .textContent = lightStatus;
+
+                    document.getElementById("lightStatus")
+                    .style.color = lightColor;
+
+                    // =================================
+                    // STATUS LED
+                    // =================================
+
+                    document.getElementById("ledStatus")
+                    .style.color =
+
+                        led === "ON"
+
+                        ? "#16a34a"
+
+                        : "#64748b";
+
+                    document.getElementById("ledIcon")
+                    .style.opacity =
+
+                        led === "ON" ? "1" : "0.35";
+
+                    // =================================
+                    // TIMESTAMP FIREBASE
+                    // =================================
+
+                    const timestamp = Number(data.timestamp);
+
+                    const waktu =
+
+                        Number.isFinite(timestamp) && timestamp > 0
+
+                        ? new Date(timestamp)
+
+                        : new Date();
+
+                    const waktuString = waktu.toLocaleTimeString(
+
+                        "id-ID",
+
+                        {
+
+                            timeZone: "Asia/Jakarta"
+
+                        }
+
+                    );
+
+                    document.getElementById("lastUpdate")
+                    .textContent =
+
+                        "Update terakhir: " + waktuString + " WIB";
+
+                    document.getElementById("connectionStatus")
+                    .textContent =
+
+                        "● Data sensor diterima dari Firebase";
+
+                    // =================================
+                    // UPDATE GRAFIK REALTIME
+                    // =================================
+
+                    if (
+
+                        chart &&
+
+                        (
+
+                            !timestamp ||
+
+                            timestamp !== lastTimestamp
+
+                        )
+
+                    ) {
+
+                        chart.data.labels.push(waktuString);
+
+                        chart.data.datasets[0].data.push(
+
+                            temperature
+
+                        );
+
+                        chart.data.datasets[1].data.push(
+
+                            soilMoisture
+
+                        );
+
+                        // MAKSIMAL 30 DATA TERBARU
+
+                        if (chart.data.labels.length > 30) {
+
+                            chart.data.labels.shift();
+
+                            chart.data.datasets[0].data.shift();
+
+                            chart.data.datasets[1].data.shift();
+
+                        }
+
+                        chart.update();
+
+                        lastTimestamp = timestamp;
+
+                    }
+
+                },
+
+                (error) => {
+
+                    document.getElementById("connectionStatus")
+                    .textContent =
+
+                        "Gagal membaca Firebase: " + error.message;
+
+                    console.error(error);
+
+                }
+
+            );
+
+        }
+
+    </script>
+
+</body>
+
+</html>
